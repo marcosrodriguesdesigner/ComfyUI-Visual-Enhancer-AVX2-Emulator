@@ -1,0 +1,152 @@
+{
+  "last_node_id": 350,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 350,
+      "type": "LoadVideo",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        460,
+        650
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "input.mp4"
+      ],
+      "order": 0
+    },
+    {
+      "id": 349,
+      "type": "VisualEnhancerSDE958",
+      "pos": [
+        520,
+        0
+      ],
+      "size": [
+        475,
+        160
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "relatorio",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VisualEnhancerSDE958"
+      },
+      "widgets_values": [
+        "quality"
+      ],
+      "order": 1
+    },
+    {
+      "id": 191,
+      "type": "SaveVideo",
+      "pos": [
+        1060,
+        0
+      ],
+      "size": [
+        460,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/VE_SDE_Quality",
+        "mp4",
+        "auto"
+      ],
+      "order": 2
+    }
+  ],
+  "links": [
+    [
+      1,
+      350,
+      0,
+      349,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      349,
+      0,
+      191,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.82,
+      "offset": [
+        65,
+        105
+      ]
+    }
+  },
+  "version": 0.4,
+  "id": "e2f13cda-df03-42fb-b7e7-352da9d75379",
+  "revision": 1
+}
