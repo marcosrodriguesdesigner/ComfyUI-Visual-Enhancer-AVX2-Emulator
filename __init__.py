@@ -7,8 +7,11 @@ import subprocess
 import time
 import uuid
 from pathlib import Path
+from typing import ClassVar
 
 import av
+
+from .winky_video import Video
 
 
 def check(path):
@@ -30,6 +33,8 @@ def check(path):
 
 
 class VE9:
+    rtx = False
+    modes: ClassVar[list[str]] = ["quality", "balanced", "performance"]
     CATEGORY = "Visual Enhancer"
     RETURN_TYPES = ("VIDEO", "STRING")
     RETURN_NAMES = ("video", "relatorio")
@@ -40,7 +45,7 @@ class VE9:
         return {
             "required": {
                 "video": ("VIDEO",),
-                "mode": (["quality", "balanced", "performance"],),
+                "mode": (cls.modes,),
             }
         }
 
@@ -55,7 +60,7 @@ class VE9:
         if not isinstance(raw, (str, Path)) or not Path(raw).is_file():
             raise ValueError("Use Load Video com um MP4 local salvo.")
         src = Path(raw).resolve()
-        if mode not in ("quality", "balanced", "performance"):
+        if mode not in self.modes:
             raise ValueError(mode)
         if os.name != "nt":
             raise RuntimeError("Windows x64 required.")
@@ -71,6 +76,34 @@ class VE9:
             "VE9_" + uuid.uuid4().hex + ".mp4"
         )
         log = target.with_suffix(".log")
+        if self.rtx:
+            with av.open(str(src)) as reader:
+                stream = reader.streams.video[0]
+                size = f"{stream.width * 2}x{stream.height * 2}"
+            preset = target.with_suffix(".json")
+            preset.write_text(
+                json.dumps(
+                    {
+                        "format": "dlss5-visual-enhancer-settings-preset",
+                        "schema_version": 47,
+                        "name": "RTX Video 2x",
+                        "settings": {
+                            "image_enabled_stages": [],
+                            "video_enabled_stages": ["super_resolution"],
+                            "upscale_engine": "RTX Video Super Resolution",
+                            "upscale_vsr_enabled": True,
+                            "upscale_vsr_quality": int(mode[0]),
+                            "upscale_size_mode": "Scale factor",
+                            "upscale_scale_factor": 2.0,
+                            "upscale_aspect_lock": True,
+                        },
+                    }
+                ),
+                encoding="utf8",
+            )
+            options = ["--engine", "rtx", "--preset", str(preset), "--size", size]
+        else:
+            options = ["--engine", "dlss", "--mode", mode]
         start = time.monotonic()
         with log.open("wb") as f:
             proc = subprocess.Popen(
@@ -82,10 +115,7 @@ class VE9:
                     str(ve),
                     "upscale",
                     str(src),
-                    "--engine",
-                    "dlss",
-                    "--mode",
-                    mode,
+                    *options,
                     "--codec",
                     "h264",
                     "--container",
@@ -138,6 +168,7 @@ class VE9:
         W, H, N, T, A = check(target)
         if not (
             N == n > 0
+            and (not self.rtx or (W, H) == (2 * w, 2 * h))
             and W >= w
             and H >= h
             and abs(T - t) < 0.06
@@ -156,7 +187,18 @@ class VE9:
         return InputImpl.VideoFromFile(str(target)), msg
 
 
-NODE_CLASS_MAPPINGS = {"VisualEnhancerSDE958": VE9}
+class RTXVideo(VE9):
+    rtx = True
+    modes: ClassVar[list[str]] = ["4 - Ultra", "3 - High", "2 - Medium", "1 - Low"]
+
+
+NODE_CLASS_MAPPINGS = {
+    "VisualEnhancerSDE958": VE9,
+    "RTXVideoSDE958": RTXVideo,
+    "VE958WinkyVideo": Video,
+}
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "VisualEnhancerSDE958": "DLSS Super Resolution | Video - SDE 9.58"
+    "VisualEnhancerSDE958": "DLSS Super Resolution | Video - SDE 9.58",
+    "RTXVideoSDE958": "RTX Video 2x | Video - SDE 9.58",
+    "VE958WinkyVideo": "Winky Video | VE 1.1",
 }
